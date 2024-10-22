@@ -4,18 +4,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RoomRepository {
+    private final FileAdministrator fileAdministrator;
     private List<Room> rooms;
 
-    public RoomRepository() {
-        rooms = new ArrayList<Room>();
+    public RoomRepository(FileAdministrator fileAdministrator) {
+        this.fileAdministrator = fileAdministrator;
+        this.rooms = new ArrayList<>();
     }
 
-    public void addRoom(int id, String fullName, int capacity) {
-        Room newRoom = new Room(id, fullName, capacity);
-        rooms.add(newRoom);
+    public void readRoomsFromFile() {
+        this.rooms = fileAdministrator.readRoomFile();
     }
 
     public List<Room> getRooms() {
-        return new ArrayList<>(rooms);
+         return this.rooms;
+    }
+
+    public Room getRoom(String id) {
+        for (Room room : this.rooms) {
+            if (room.id().equals(id)) {
+                return room;
+            }
+        }
+        return null;
     }
 }

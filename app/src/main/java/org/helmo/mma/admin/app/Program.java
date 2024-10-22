@@ -3,26 +3,28 @@
  */
 package org.helmo.mma.admin.app;
 
-
-import org.helmo.mma.admin.domains.FileAdministrator;
-import org.helmo.mma.admin.domains.RoomRepository;
-import org.helmo.mma.admin.domains.UserRepository;
+import org.helmo.mma.admin.domains.*;
 import org.helmo.mma.admin.infrastructures.CSVAdministrator;
+import org.helmo.mma.admin.infrastructures.ICalAdministrator;
+import org.helmo.mma.admin.presentations.MainPresenter;
+import org.helmo.mma.admin.views.MainView;
 
 public class Program {
     public static void main(String[] args) {
-        String roomPath = args[0] + "/rooms.csv";
-        String userPath = args[0] + "/users.csv";
-        String calendarPath = args[0] + "/calendar.csv";
 
-        UserRepository users = new UserRepository();
-        RoomRepository rooms = new RoomRepository();
-
-        FileAdministrator fileAdmin = new CSVAdministrator(userPath, roomPath, users, rooms);
-        fileAdmin.readFiles();
-        for (var room: rooms.getRooms()) {
-            System.out.println(room.toString());
+        if (args.length == 0 || args[0] == null) {
+            System.out.print("argument requis dir manquant ou incorrect");
+            System.exit(0);
         }
 
+        String basePath = args[0];
+        String userPath = basePath + "/users.csv";
+        String roomPath = basePath + "/rooms.csv";
+        String calendarPath = basePath + "/calendar.ics";
+
+        FileAdministrator csvAdmin = new CSVAdministrator(userPath, roomPath);
+        CalendarAdministrator icalAdmin = new ICalAdministrator(calendarPath);
+
+        new MainPresenter(new MainView(), new EventRepository(icalAdmin), new UserRepository(csvAdmin), new RoomRepository(csvAdmin), new RoomReservationCalculator()).run();
     }
 }

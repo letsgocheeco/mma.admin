@@ -1,4 +1,4 @@
 package org.helmo.mma.admin.domains;
 
-public record Room(int id, String name, int capacity) {
+public record Room(String id, String name, int capacity) {
 }
