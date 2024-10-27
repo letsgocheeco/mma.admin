@@ -1,11 +1,16 @@
-/*
- * This source file is an example
- */
 package org.helmo.mma.admin.views;
+
 import org.helmo.mma.admin.presentations.View;
 
 import java.util.Scanner;
 
+/**
+ * Classe représentant la vue principale de l'application.
+ *
+ * <p>Cette classe implémente l'interface {@link View} et fournit des méthodes
+ * pour interagir avec l'utilisateur via la console, gérer les réservations,
+ * et afficher les informations pertinentes.</p>
+ */
 public class MainView implements View {
 
     private final Scanner scanner = new Scanner(System.in);
@@ -47,48 +52,8 @@ public class MainView implements View {
     }
 
     @Override
-    public void invalidRoomId() {
-        System.out.println("\nL'identifiant de la salle est introuvable...\n");
-    }
-
-    @Override
-    public void invalidClientId() {
-        System.out.println("\nL'identifiant du client est introuvable...\n");
-    }
-
-    @Override
-    public void invalidDate() {
-        System.out.println("\nVous ne respectez pas le format de date attendu... (YYYY-MM-DD)\n");
-    }
-
-    @Override
-    public void invalidTime() {
-        System.out.println("\nVous ne respectez pas le format heure-minute attendu... (HH:MM)\n");
-    }
-
-    @Override
-    public void invalidNumberOfPeople() {
-        System.out.println("\nLe nombre de personne doit être supérieur à 0...\n");
-    }
-
-    @Override
-    public void roomIsNotAvaliable() {
-        System.out.println("\nLa salle choisie est occupee pour le crenaux indique...\n");
-    }
-
-    @Override
-    public void roomCapacityIsTooLow() {
-        System.out.println("\nLa salle choisie ne peut pas accueillir autant de personnes...\n");
-    }
-
-    @Override
     public void eventWasAdded() {
         System.out.println("\nLa reunion a ete ajoutee au calendrier\n");
-    }
-
-    @Override
-    public void invalidEstimatedLength() {
-        System.out.println("\nLa duree estimee ne correspond pas au format attendu...\n");
     }
 
     @Override
@@ -106,11 +71,6 @@ public class MainView implements View {
     }
 
     @Override
-    public void noReservationFound() {
-        System.out.println("\nAucune correspondance trouvee...\n");
-    }
-
-    @Override
     public void displayReservation(String[] infoReservation) {
         System.out.println("Salle : " + infoReservation[0]);
         System.out.println(infoReservation[1] + " de " + infoReservation[2] + " a " + infoReservation[3]);
@@ -121,7 +81,7 @@ public class MainView implements View {
     @Override
     public String[] askSuggestReservation() {
         String[] reservation = new String[3];
-        System.out.print("Date ? (Format YYYY-MM-DD) (Pas de date inferieur a la date de ce jour)");
+        System.out.print("Date ? (Format YYYY-MM-DD) (Pas de date inferieur a la date de ce jour) ");
         reservation[0] = scanner.nextLine();
         System.out.print("Nombre de personnes ? ");
         reservation[1] = scanner.nextLine();
@@ -130,13 +90,8 @@ public class MainView implements View {
         return reservation;
     }
 
-    @Override
-    public void invalidInput() {
-        System.out.println("\nChoix non valide...\n");
-    }
-
     private void askReservationDate(String[] reservation) {
-        System.out.print("Date ? (Format YYYY-MM-DD) (Pas de date inferieur a la date de ce jour)");
+        System.out.print("Date ? (Format YYYY-MM-DD) (Pas de date inferieur a la date de ce jour) ");
         reservation[0] = scanner.nextLine();
     }
 
@@ -146,7 +101,7 @@ public class MainView implements View {
     }
 
     private void askReservationStartTime(String[] reservation) {
-        System.out.print("Heure de debut ? (Format HH:MM) (Entre 8h et 16h30, Crenaux de 30min)");
+        System.out.print("Heure de debut ? (Format HH:MM) (Entre 8h et 16h30, Crenaux de 30min) ");
         reservation[2] = scanner.nextLine();
     }
 
@@ -161,17 +116,17 @@ public class MainView implements View {
     }
 
     private void askNewReservationDate(String[] reservation) {
-        System.out.print("Date ? (Format YYYY-MM-DD) (Pas de date inferieur a la date de ce jour)");
+        System.out.print("Date ? (Format YYYY-MM-DD) (Pas de date inferieur a la date de ce jour) ");
         reservation[2] = scanner.nextLine();
     }
 
     private void askNewReservationStartTime(String[] reservation) {
-        System.out.print("Heure de debut ? (Format HH:MM) (Entre 8h et 16h30, Crenaux de 30min)");
+        System.out.print("Heure de debut ? (Format HH:MM) (Entre 8h et 16h30, Crenaux de 30min) ");
         reservation[3] = scanner.nextLine();
     }
 
     private void askNewReservationEndTime(String[] reservation) {
-        System.out.print("Heure de fin ? (Format HH:MM) (Entre 8h et 16h30, Crenaux de 30min)");
+        System.out.print("Heure de fin ? (Format HH:MM) (Entre 8h et 16h30, Crenaux de 30min) ");
         reservation[4] = scanner.nextLine();
     }
 
