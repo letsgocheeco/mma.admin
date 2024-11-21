@@ -7,27 +7,19 @@ import java.util.List;
  * Représente un référentiel de salles, permettant de lire et de gérer
  * des données de salles à partir d'un administrateur de fichiers.
  */
-public class RoomRepository {
-    private final FileAdministrator fileAdministrator;
+public class RoomService {
+    private final RoomReader roomReader;
     private List<Room> rooms;
 
     /**
      * Constructeur pour initialiser le référentiel de salles.
      *
-     * @param fileAdministrator l'administrateur de fichiers utilisé pour lire les données des salles
+     * @param roomReader l'administrateur de fichiers utilisé pour lire les données des salles
      */
-    public RoomRepository(FileAdministrator fileAdministrator) {
-        this.fileAdministrator = fileAdministrator;
-        this.rooms = new ArrayList<>();
+    public RoomService(RoomReader roomReader) {
+        this.roomReader = roomReader;
+        this.rooms = this.roomReader.read();
     }
-
-    /**
-     * Lit les salles à partir d'un fichier via l'administrateur de fichiers.
-     */
-    public void readRoomsFromFile() {
-        this.rooms = fileAdministrator.readRoomFile();
-    }
-
     /**
      * Renvoie la liste des salles.
      *
@@ -44,11 +36,9 @@ public class RoomRepository {
      * @return la salle correspondante, ou null si aucune salle ne correspond
      */
     public Room getRoom(String id) {
-        for (Room room : this.rooms) {
-            if (room.id().equals(id)) {
-                return room;
-            }
-        }
-        return null;
+        return this.rooms.stream()
+                .filter(room -> room.id().equals(id))
+                .findFirst()
+                .orElse(null);
     }
 }

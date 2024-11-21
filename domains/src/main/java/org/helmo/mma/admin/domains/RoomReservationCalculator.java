@@ -11,8 +11,8 @@ import java.util.*;
  * de réservation.
  */
 public class RoomReservationCalculator {
-    private final EventRepository eventRepository;
-    private final RoomRepository roomRepository;
+    private final EventService eventRepository;
+    private final RoomService roomRepository;
 
     /**
      * Constructeur de la classe {@link RoomReservationCalculator}.
@@ -23,7 +23,7 @@ public class RoomReservationCalculator {
      * @param eventRepository Le dépôt d'événements utilisé pour accéder et gérer les réservations d'événements.
      * @param roomRepository  Le dépôt de salles utilisé pour accéder et gérer les informations sur les salles.
      */
-    public RoomReservationCalculator(EventRepository eventRepository, RoomRepository roomRepository) {
+    public RoomReservationCalculator(EventService eventRepository, RoomService roomRepository) {
         this.eventRepository = eventRepository;
         this.roomRepository = roomRepository;
     }

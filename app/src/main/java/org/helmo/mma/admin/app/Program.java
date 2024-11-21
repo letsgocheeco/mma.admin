@@ -1,9 +1,7 @@
 package org.helmo.mma.admin.app;
 
 import org.helmo.mma.admin.domains.*;
-import org.helmo.mma.admin.infrastructures.CSVAdministrator;
-import org.helmo.mma.admin.infrastructures.ICalAdministrator;
-import org.helmo.mma.admin.presentations.ErrorView;
+import org.helmo.mma.admin.infrastructures.*;
 import org.helmo.mma.admin.presentations.MainPresenter;
 import org.helmo.mma.admin.views.MainErrorView;
 import org.helmo.mma.admin.views.MainView;
@@ -26,17 +24,20 @@ public class Program {
             System.exit(0);
         }
 
-        String basePath = args[0];
-        String userPath = basePath + "/users.csv";
-        String roomPath = basePath + "/rooms.csv";
-        String calendarPath = basePath + "/calendar.ics";
+        String[] dbInfo = args[0].split(";");
+        var con = new DbInit(dbInfo[0], dbInfo[1], dbInfo[2]).init();
 
-        FileAdministrator csvAdmin = new CSVAdministrator(userPath, roomPath);
-        CalendarAdministrator icalAdmin = new ICalAdministrator(calendarPath);
+        var roomReader = new RoomDao(con);
+        var userReader = new UserDao(con);
+        var serviceReader = new ServiceDao(con);
 
-        var eventRepository = new EventRepository(icalAdmin);
-        var roomRepository = new RoomRepository(csvAdmin);
+        var eventManager = new EventStorageManager(con);
 
-        new MainPresenter(new MainView(), new MainErrorView(), eventRepository, new UserRepository(csvAdmin), roomRepository, new RoomReservationCalculator(eventRepository, roomRepository)).run();
+        var eventRepository = new EventService(eventManager);
+        var roomRepository = new RoomService(roomReader);
+        var userRepository = new UserService(userReader);
+        var serviceRepository = new ServiceService(serviceReader);
+
+        new MainPresenter(new MainView(), new MainErrorView(), eventRepository, userRepository, roomRepository, new RoomReservationCalculator(eventRepository, roomRepository), serviceRepository).run();
     }
 }

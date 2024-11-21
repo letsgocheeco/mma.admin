@@ -4,7 +4,6 @@ import org.helmo.mma.admin.presentations.MainPresenter;
 import org.helmo.mma.admin.presentations.View;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -16,9 +15,9 @@ import static org.mockito.Mockito.*;
 public class MainPresenterTest {
     private MainPresenter presenter;
     private View mockView;
-    private UserRepository mockUserRepository;
-    private EventRepository mockEventRepository;
-    private RoomRepository mockRoomRepository;
+    private UserService mockUserRepository;
+    private EventService mockEventRepository;
+    private RoomService mockRoomRepository;
     private RoomReservationCalculator mockCalculator;
     private ErrorView mockErrorView;
 
@@ -26,9 +25,9 @@ public class MainPresenterTest {
     @BeforeEach
     public void setUp() {
         mockView = mock(View.class);
-        mockUserRepository = mock(UserRepository.class);
-        mockEventRepository = mock(EventRepository.class);
-        mockRoomRepository = mock(RoomRepository.class);
+        mockUserRepository = mock(UserService.class);
+        mockEventRepository = mock(EventService.class);
+        mockRoomRepository = mock(RoomService.class);
         mockCalculator = mock(RoomReservationCalculator.class);
         mockErrorView = mock(ErrorView.class);
         presenter = new MainPresenter(mockView, mockErrorView,  mockEventRepository, mockUserRepository, mockRoomRepository, mockCalculator);
@@ -97,7 +96,7 @@ public class MainPresenterTest {
         presenter.run();
 
         // Assert
-        verify(mockView).displayReservation(any());
+        verify(mockView).displayReservation(any(), services);
     }
 
     @Test

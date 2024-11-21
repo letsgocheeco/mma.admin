@@ -1,6 +1,5 @@
-import org.helmo.mma.admin.domains.CalendarAdministrator;
 import org.helmo.mma.admin.domains.Event;
-import org.helmo.mma.admin.domains.EventRepository;
+import org.helmo.mma.admin.domains.EventService;
 import org.helmo.mma.admin.domains.Slot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,13 +13,13 @@ import static org.mockito.Mockito.*;
 
 public class EventRepositoryTest {
 
-    private EventRepository eventRepository;
+    private EventService eventRepository;
     private CalendarAdministrator calendarAdministrator;
 
     @BeforeEach
     public void setUp() {
         calendarAdministrator = mock(CalendarAdministrator.class);
-        eventRepository = new EventRepository(calendarAdministrator);
+        eventRepository = new EventService(calendarAdministrator);
     }
 
     @Test

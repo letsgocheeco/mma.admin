@@ -2,6 +2,7 @@ package org.helmo.mma.admin.views;
 
 import org.helmo.mma.admin.presentations.View;
 
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -62,6 +63,13 @@ public class MainView implements View {
     }
 
     @Override
+    public String[] askNewReservationServices(List<String> stringServices) {
+        String[] reservationServices = new String[stringServices.size()];
+        askNewReservationServices(reservationServices, stringServices);
+        return reservationServices;
+    }
+
+    @Override
     public String[] askReservation() {
         String[] reservation = new String[3];
         askReservationDate(reservation);
@@ -71,11 +79,19 @@ public class MainView implements View {
     }
 
     @Override
-    public void displayReservation(String[] infoReservation) {
+    public void displayReservation(String[] infoReservation, List<String> services) {
         System.out.println("Salle : " + infoReservation[0]);
         System.out.println(infoReservation[1] + " de " + infoReservation[2] + " a " + infoReservation[3]);
         System.out.println("Description : " + infoReservation[4]);
         System.out.println("Responsable : " + infoReservation[5] + "(" + infoReservation[6] + ", " + infoReservation[7] + ")");
+        if (services.isEmpty()) {
+            return;
+        }
+        System.out.print("Services prevus : ");
+        for (int i = 0; i < services.size() - 1; i++) {
+            System.out.print(services.get(i) + ", ");
+        }
+        System.out.println(services.getLast());
     }
 
     @Override
@@ -138,5 +154,14 @@ public class MainView implements View {
     private void askNewReservationNumberOfPeople(String[] reservation) {
         System.out.print("Nombre de personnes ? ");
         reservation[6] = scanner.nextLine();
+    }
+
+    private void askNewReservationServices(String[] reservationServices, List<String> stringServices) {
+        int i = 0;
+        for (String service : stringServices) {
+            System.out.print("Souhaitez-vous beneficier du service suivant : " + service + " (O)ui ou (N)on ? ");
+            reservationServices[i] = scanner.nextLine();
+            i++;
+        }
     }
 }

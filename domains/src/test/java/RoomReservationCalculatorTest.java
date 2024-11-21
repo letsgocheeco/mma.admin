@@ -15,13 +15,13 @@ import static org.mockito.Mockito.when;
 public class RoomReservationCalculatorTest {
 
     private RoomReservationCalculator calculator;
-    private EventRepository mockEventRepository;
-    private RoomRepository mockRoomRepository;
+    private EventService mockEventRepository;
+    private RoomService mockRoomRepository;
 
     @BeforeEach
     public void setUp() {
-        mockEventRepository = mock(EventRepository.class);
-        mockRoomRepository = mock(RoomRepository.class);
+        mockEventRepository = mock(EventService.class);
+        mockRoomRepository = mock(RoomService.class);
         calculator = new RoomReservationCalculator(mockEventRepository, mockRoomRepository);
     }
 

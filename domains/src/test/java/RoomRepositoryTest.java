@@ -1,6 +1,5 @@
-import org.helmo.mma.admin.domains.FileAdministrator;
 import org.helmo.mma.admin.domains.Room;
-import org.helmo.mma.admin.domains.RoomRepository;
+import org.helmo.mma.admin.domains.RoomService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -12,14 +11,14 @@ import static org.mockito.Mockito.*;
 
 class RoomRepositoryTest {
 
-    private RoomRepository roomRepository;
+    private RoomService roomRepository;
     private FileAdministrator mockFileAdministrator;
 
     @BeforeEach
     void setUp() {
         // Arrange
         mockFileAdministrator = mock(FileAdministrator.class);
-        roomRepository = new RoomRepository(mockFileAdministrator);
+        roomRepository = new RoomService(mockFileAdministrator);
     }
 
     @Test

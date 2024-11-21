@@ -5,37 +5,15 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Gère les événements en interagissant avec un {@link CalendarAdministrator} pour lire, écrire et gérer
- * les événements stockés dans le calendrier.
- */
-public class EventRepository {
 
-    private final CalendarAdministrator calendarAdministrator;
+public class EventService {
+
+    private final EventManager eventManager;
     private List<Event> events;
 
-    /**
-     * Initialise le dépôt d'événements avec un administrateur de calendrier.
-     *
-     * @param calendarAdministrator l'administrateur de calendrier pour gérer les événements
-     */
-    public EventRepository(CalendarAdministrator calendarAdministrator) {
-        this.calendarAdministrator = calendarAdministrator;
-        this.events = new ArrayList<>();
-    }
-
-    /**
-     * Lit les événements depuis le calendrier et les charge en mémoire.
-     */
-    public void readEventsFromCalendar() {
-        events = calendarAdministrator.readFile();
-    }
-
-    /**
-     * Écrit la liste d'événements actuelle dans le calendrier.
-     */
-    private void writeEventsToCalendar() {
-        calendarAdministrator.writeFile(this.events);
+    public EventService(EventManager eventManager) {
+        this.eventManager = eventManager;
+        this.events = eventManager.read();
     }
 
     /**
@@ -45,13 +23,6 @@ public class EventRepository {
      */
     public List<Event> getEvents() {
         return new ArrayList<>(events);
-    }
-
-    /**
-     * Crée le fichier de calendrier s'il n'existe pas encore.
-     */
-    public void writeCalendarIfNotExists() {
-        calendarAdministrator.writeCalendarIfNotExists();
     }
 
     /**
@@ -88,18 +59,17 @@ public class EventRepository {
         return null;
     }
 
-    /**
-     * Ajoute un nouvel événement à la liste et met à jour le calendrier.
-     *
-     * @param title       le titre de l'événement
-     * @param date        la date de l'événement
-     * @param slot       l'heure de début et de fin de l'événement
-     * @param idRoom      l'identifiant de la salle
-     * @param clientEmail l'email du client associé
-     */
-    public void addEvent(String title, LocalDate date, Slot slot, String idRoom, String clientEmail) {
-        events.add(new Event(title, date, slot.start(), slot.end(), idRoom, clientEmail));
-        this.writeEventsToCalendar();
+    public void addEvent(Event ev) {
+        events.add(ev);
+        eventManager.write(ev);
+    }
+
+    public int getMaxId() {
+        int maxId = 0;
+        for (Event event : events) {
+            maxId = Math.max(maxId, event.id());
+        }
+        return maxId;
     }
 
     // Méthodes utilitaires privées

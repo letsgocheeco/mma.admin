@@ -1,5 +1,7 @@
 package org.helmo.mma.admin.presentations;
 
+import java.util.List;
+
 /**
  * Interface représentant la vue de l'application.
  *
@@ -49,8 +51,9 @@ public interface View {
      * Affiche les informations d'une réservation donnée.
      *
      * @param infoReservation un tableau contenant les informations de la réservation à afficher
+     * @param services
      */
-    void displayReservation(String[] infoReservation);
+    void displayReservation(String[] infoReservation, List<String> services);
 
     /**
      * Demande à l'utilisateur de fournir des informations pour suggérer une réservation.
@@ -67,4 +70,5 @@ public interface View {
      */
     void displayProposal(String[] infoProposal);
 
+    String[] askNewReservationServices(List<String> stringServices);
 }

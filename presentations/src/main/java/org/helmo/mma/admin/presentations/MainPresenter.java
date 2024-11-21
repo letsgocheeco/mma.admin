@@ -5,7 +5,10 @@ import org.helmo.mma.admin.domains.*;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
+
+import static org.helmo.mma.admin.domains.InputChecker.parseTime;
 
 /**
  * Présentateur principal qui gère l'interaction entre la vue et les dépôts de données.
@@ -17,10 +20,11 @@ import java.util.List;
 public class MainPresenter implements Presenter {
     private final View view;
     private final ErrorView errorView;
-    private final RoomRepository roomRepository;
-    private final EventRepository eventRepository;
-    private final UserRepository userRepository;
+    private final RoomService roomService;
+    private final EventService eventService;
+    private final UserService userService;
     private final RoomReservationCalculator roomReservationCalculator;
+    private final ServiceService serviceService;
 
     /**
      * Crée un nouvel objet {@code MainPresenter}.
@@ -32,13 +36,14 @@ public class MainPresenter implements Presenter {
      * @param roomRepository le dépôt pour gérer les salles
      * @param roomReservationCalculator le calculateur pour gérer les réservations de salles
      */
-    public MainPresenter(View mainView, ErrorView mainErrorView, EventRepository eventRepository, UserRepository userRepository, RoomRepository roomRepository, RoomReservationCalculator roomReservationCalculator) {
+    public MainPresenter(View mainView, ErrorView mainErrorView, EventService eventRepository, UserService userRepository, RoomService roomRepository, RoomReservationCalculator roomReservationCalculator, ServiceService serviceRepository) {
         this.view = mainView;
         this.errorView = mainErrorView;
-        this.eventRepository = eventRepository;
-        this.userRepository = userRepository;
-        this.roomRepository = roomRepository;
+        this.eventService = eventRepository;
+        this.userService = userRepository;
+        this.roomService = roomRepository;
         this.roomReservationCalculator = roomReservationCalculator;
+        this.serviceService = serviceRepository;
     }
 
     /**
@@ -49,10 +54,11 @@ public class MainPresenter implements Presenter {
     public MainPresenter(ErrorView errorView) {
         this.view = null;
         this.errorView = errorView;
-        this.roomRepository = null;
-        this.eventRepository = null;
-        this.userRepository = null;
+        this.roomService = null;
+        this.eventService = null;
+        this.userService = null;
         this.roomReservationCalculator = null;
+        this.serviceService = null;
     }
 
     /**
@@ -68,7 +74,6 @@ public class MainPresenter implements Presenter {
      */
     @Override
     public void run() {
-        this.readAllFiles();
         LocalDate date = LocalDate.now();
         this.showGrid(date);
         int input = this.getInput();
@@ -109,7 +114,7 @@ public class MainPresenter implements Presenter {
         if (checkSuggestReservationFormat(infoReservation)) {
             LocalDate date = InputChecker.parseDate(infoReservation[0]);
             int nbOfPeople = Integer.parseInt(infoReservation[1]);
-            LocalTime durationTime = InputChecker.parseTime(infoReservation[2]);
+            LocalTime durationTime = parseTime(infoReservation[2]);
             Duration duration = Duration.ofHours(durationTime.getHour()).plusMinutes(durationTime.getMinute());
             var proposals = roomReservationCalculator.proposeRoomReservations(date, duration, nbOfPeople);
             displayProposals(proposals);
@@ -136,14 +141,26 @@ public class MainPresenter implements Presenter {
      * Affiche les détails d'une réservation à l'utilisateur.
      */
     private void displayReservation() {
-        var event = getReservation();
+        String[] infoReservation = view.askReservation();
+        if (!checkReservationFormat(infoReservation)) {
+            return;
+        }
+        var event = getDisplayEvent(infoReservation);
         if (event == null) {
             errorView.noReservationFound();
             return;
         }
+        String[] eventInfo = getInfoReservation(event);
+        List<String> services = getDisplayEventServices(event);
+        view.displayReservation(eventInfo, services);
+    }
 
-        String[] infoReservation = createInfoReservation(event);
-        view.displayReservation(infoReservation);
+    private List<String> getDisplayEventServices(Event event) {
+        List<String> servicesInfo = new ArrayList<>();
+        for (var service : event.services()) {
+            servicesInfo.add(service.description());
+        }
+        return servicesInfo;
     }
 
     /**
@@ -152,9 +169,9 @@ public class MainPresenter implements Presenter {
      * @param event l'événement à convertir en tableau d'informations
      * @return un tableau contenant les informations de la réservation
      */
-    private String[] createInfoReservation(Event event) {
-        var user = userRepository.getUser(event.clientEmail());
-        var room = roomRepository.getRoom(event.idRoom());
+    private String[] getInfoReservation(Event event) {
+        var user = userService.getUser(event.idUser());
+        var room = roomService.getRoom(event.idRoom());
 
         return new String[]{
                 room.name(),
@@ -162,26 +179,22 @@ public class MainPresenter implements Presenter {
                 event.start().toString(),
                 event.end().toString(),
                 event.title(),
-                user.firstName() + " " + user.lastName(),
+                user.name(),
                 user.id(),
-                user.email()
+                user.email(),
         };
     }
 
-    /**
-     * Récupère une réservation en demandant des informations à l'utilisateur.
+    /** Obtiens le l'evenement à afficher
      *
-     * @return l'événement correspondant à la réservation ou null si non trouvé
+     * @param infoReservation infos de l'évenements à afficher
+     * @return
      */
-    private Event getReservation() {
-        String[] infoReservation = view.askReservation();
-        if (checkReservationFormat(infoReservation)) {
-            LocalDate date = InputChecker.parseDate(infoReservation[0]);
-            String roomId = infoReservation[1];
-            LocalTime start = InputChecker.parseTime(infoReservation[2]);
-            return eventRepository.getEventAt(date, start, roomId);
-        }
-        return null;
+    private Event getDisplayEvent(String[] infoReservation) {
+        LocalDate date = InputChecker.parseDate(infoReservation[0]);
+        String roomId = infoReservation[1];
+        LocalTime start = parseTime(infoReservation[2]);
+        return eventService.getEventAt(date, start, roomId);
     }
 
     /**
@@ -202,22 +215,50 @@ public class MainPresenter implements Presenter {
      * @return la date de la réservation
      */
     private LocalDate addReservation() {
+        var stringServices = getStringServices();
         String[] infoReservation = view.askNewReservation();
+        String[] reservationServices = view.askNewReservationServices(stringServices);
         if (!isReservationValid(infoReservation)) {
             return LocalDate.now();
         }
-
         LocalDate date = InputChecker.parseDate(infoReservation[2]);
-        Slot slot = new Slot(InputChecker.parseTime(infoReservation[3]), InputChecker.parseTime(infoReservation[4]));
-        String roomId = infoReservation[0];
-        String clientEmail = userRepository.getEmail(infoReservation[1]);
-        String title = infoReservation[5];
+        Event ev = getNewEvent(infoReservation, reservationServices);
 
-        eventRepository.addEvent(title, date, slot, roomId, clientEmail);
+        eventService.addEvent(ev);
         view.eventWasAdded();
         showGrid(date);
-
         return date;
+    }
+
+    private Event getNewEvent(String[] infoReservation, String[] reservationServices) {
+        int id = eventService.getMaxId() + 1;
+        String roomId = infoReservation[0];
+        String userId = infoReservation[1];
+        LocalDate date = InputChecker.parseDate(infoReservation[2]);
+        LocalTime start = InputChecker.parseTime(infoReservation[3]);
+        LocalTime end = InputChecker.parseTime(infoReservation[4]);
+        String title = infoReservation[5];
+        List<Service> services = getNewEventServices(reservationServices);
+        return new Event(id, title, date, start, end, roomId, userId, services);
+    }
+
+    private List<Service> getNewEventServices(String[] reservationServices) {
+        List<Service> services = new ArrayList<>();
+        for (int i = 0; i < reservationServices.length; i++) {
+            if (reservationServices[i].equalsIgnoreCase("o")) {
+                services.add(new Service(i+1, serviceService.getServiceDescription(i+1)));
+            }
+        }
+        return services;
+    }
+
+    private List<String> getStringServices() {
+        var services = serviceService.getServices();
+        List<String> stringServices = new ArrayList<>();
+        for (var service : services) {
+            stringServices.add(service.description());
+        }
+        return stringServices;
     }
 
     /**
@@ -250,7 +291,7 @@ public class MainPresenter implements Presenter {
      */
     private boolean checkReservationFormat(String[] infoReservation) {
         return check(InputChecker.checkDate(infoReservation[0]), errorView::invalidDate) &&
-                check(InputChecker.checkRoomId(roomRepository.getRooms(), infoReservation[1]), errorView::invalidRoomId) &&
+                check(InputChecker.checkRoomId(roomService.getRooms(), infoReservation[1]), errorView::invalidRoomId) &&
                 check(InputChecker.checkTime(infoReservation[2]), errorView::invalidTime);
     }
 
@@ -261,8 +302,8 @@ public class MainPresenter implements Presenter {
      * @return vrai si aucune erreur n'est détectée, sinon faux
      */
     private boolean checkNewReservationError(String[] infoReservation) {
-        return check(InputChecker.checkRoomAvaliable(eventRepository.getEvents(), infoReservation), errorView::roomIsNotAvaliable) &&
-                check(InputChecker.checkRoomCapacity(roomRepository.getRooms(), infoReservation), errorView::roomCapacityIsTooLow);
+        return check(InputChecker.checkRoomAvaliable(eventService.getEvents(), infoReservation), errorView::roomIsNotAvaliable) &&
+                check(InputChecker.checkRoomCapacity(roomService.getRooms(), infoReservation), errorView::roomCapacityIsTooLow);
     }
 
     /**
@@ -272,8 +313,8 @@ public class MainPresenter implements Presenter {
      * @return vrai si le format est valide, sinon faux
      */
     private boolean checkNewReservationFormat(String[] infoReservation) {
-        return check(InputChecker.checkRoomId(roomRepository.getRooms(), infoReservation[0]), errorView::invalidRoomId) &&
-                check(InputChecker.checkClientId(userRepository.getUsers(), infoReservation[1]), errorView::invalidClientId) &&
+        return check(InputChecker.checkRoomId(roomService.getRooms(), infoReservation[0]), errorView::invalidRoomId) &&
+                check(InputChecker.checkClientId(userService.getUsers(), infoReservation[1]), errorView::invalidClientId) &&
                 check(InputChecker.checkDate(infoReservation[2]), errorView::invalidDate) &&
                 check(InputChecker.checkStartTimeAndEndTime(infoReservation[2], infoReservation[3], infoReservation[4]), errorView::invalidTime) &&
                 check(InputChecker.checkNumberOfPeople(infoReservation[6]), errorView::invalidNumberOfPeople);
@@ -295,16 +336,6 @@ public class MainPresenter implements Presenter {
     }
 
     /**
-     * Lit tous les fichiers nécessaires au démarrage de l'application.
-     */
-    private void readAllFiles() {
-        eventRepository.writeCalendarIfNotExists();
-        eventRepository.readEventsFromCalendar();
-        roomRepository.readRoomsFromFile();
-        userRepository.readUsersFromFile();
-    }
-
-    /**
      * Affiche la grille des réservations pour une date donnée.
      *
      * @param date la date pour laquelle afficher la grille
@@ -312,7 +343,7 @@ public class MainPresenter implements Presenter {
     private void showGrid(LocalDate date) {
         final int nbTimeSlots = 18;
 
-        var rooms = roomRepository.getRooms();
+        var rooms = roomService.getRooms();
 
         String[][] grid = new String[rooms.size() + 1][nbTimeSlots];
         LocalTime[] timeSlots = getTimeSlots();
@@ -322,7 +353,7 @@ public class MainPresenter implements Presenter {
             var room = rooms.get(i - 1);
             grid[i][0] = room.id();
             for (int j = 1; j < nbTimeSlots; j++) {
-                grid[i][j] = eventRepository.eventAt(date, timeSlots[j - 1], room.id()) ? "X" : "";
+                grid[i][j] = eventService.eventAt(date, timeSlots[j - 1], room.id()) ? "X" : "";
             }
         }
         view.displayGrid(grid, date.toString());
