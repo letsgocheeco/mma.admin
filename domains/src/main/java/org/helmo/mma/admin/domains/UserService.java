@@ -12,7 +12,7 @@ import java.util.List;
  */
 public class UserService {
     private final UserReader userReader;
-    private List<User> users;
+    private final List<User> users;
 
     public UserService(UserReader userReader) {
         this.userReader = userReader;

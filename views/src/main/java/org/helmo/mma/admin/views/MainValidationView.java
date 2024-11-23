@@ -1,13 +1,13 @@
 package org.helmo.mma.admin.views;
 
-import org.helmo.mma.admin.presentations.ErrorView;
+import org.helmo.mma.admin.presentations.ValidationView;
 
 /**
  * Classe MainErrorView.
  * Cette classe implémente l'interface ErrorView et fournit des
  * méthodes pour afficher des messages d'erreur à l'utilisateur.
  */
-public class MainErrorView implements ErrorView {
+public class MainValidationView implements ValidationView {
 
     @Override
     public void invalidInput() {

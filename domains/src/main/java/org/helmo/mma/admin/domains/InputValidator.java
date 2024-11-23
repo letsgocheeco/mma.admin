@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Classe utilitaire pour vérifier les entrées et valider les informations liées aux réservations.
  */
-public class InputChecker {
+public class InputValidator {
 
     /**
      * Vérifie si l'identifiant de la salle est valide en le comparant avec la liste des salles.
@@ -16,7 +16,7 @@ public class InputChecker {
      * @param roomId l'identifiant de la salle à vérifier
      * @return vrai si l'identifiant de la salle existe, sinon faux
      */
-    public static boolean checkRoomId(List<Room> rooms, String roomId) {
+    public boolean checkRoomId(List<Room> rooms, String roomId) {
         for (Room room : rooms) {
             if (roomId.equals(room.id())) {
                 return true;
@@ -32,7 +32,7 @@ public class InputChecker {
      * @param userId l'identifiant de l'utilisateur à vérifier
      * @return vrai si l'identifiant de l'utilisateur existe, sinon faux
      */
-    public static boolean checkClientId(List<User> users, String userId) {
+    public boolean checkClientId(List<User> users, String userId) {
         for (User user : users) {
             if (userId.equals(user.id())) {
                 return true;
@@ -47,14 +47,14 @@ public class InputChecker {
      * @param dateString la date à vérifier
      * @return vrai si la date est valide, sinon faux
      */
-    public static boolean checkDate(String dateString) {
+    public boolean checkDate(String dateString) {
         if (!dateString.matches("^\\d{4}-\\d{2}-\\d{2}$") && !isDateInLetters(dateString)) {
             return false;
         }
         if (isDateInLetters(dateString)) {
             return true;
         }
-        LocalDate date = parseDate(dateString);
+        LocalDate date = LocalDate.parse(dateString);
         return !date.isBefore(LocalDate.now()) || date.equals(LocalDate.now());
     }
 
@@ -64,7 +64,7 @@ public class InputChecker {
      * @param dateString la date à vérifier
      * @return vrai si la date est en lettres, sinon faux
      */
-    public static boolean isDateInLetters(String dateString) {
+    public boolean isDateInLetters(String dateString) {
         String tomorrowDate = "date de demain";
         String afterTomorrowDate = "date d'apres-demain";
         return tomorrowDate.equalsIgnoreCase(dateString) || afterTomorrowDate.equalsIgnoreCase(dateString);
@@ -79,11 +79,11 @@ public class InputChecker {
      * @param endTimeString   l'heure de fin
      * @return vrai si les horaires sont valides, sinon faux
      */
-    public static boolean checkStartTimeAndEndTime(String dateString, String startTimeString, String endTimeString) {
+    public boolean checkStartTimeAndEndTime(String dateString, String startTimeString, String endTimeString) {
         if (!startTimeString.matches("^(0[0-9]|1[0-9]|2[0-3]):(00|30)$") || !endTimeString.matches("^(0[0-9]|1[0-9]|2[0-3]):(00|30)$")) {
             return false;
         }
-        LocalDate date = parseDate(dateString);
+        LocalDate date = LocalDate.parse(dateString);
         LocalTime startTime = LocalTime.parse(startTimeString);
         LocalTime endTime = LocalTime.parse(endTimeString);
         return !LocalDate.now().equals(date) || (startTime.isAfter(LocalTime.now()) && endTime.isAfter(startTime));
@@ -95,7 +95,7 @@ public class InputChecker {
      * @param numberOfPeopleString le nombre de personnes sous forme de chaîne
      * @return vrai si le nombre est supérieur à zéro, sinon faux
      */
-    public static boolean checkNumberOfPeople(String numberOfPeopleString) {
+    public boolean checkNumberOfPeople(String numberOfPeopleString) {
         int nbPeople = -1;
         try {
             nbPeople = Integer.parseInt(numberOfPeopleString);
@@ -112,9 +112,9 @@ public class InputChecker {
      * @param infoReservation les informations de réservation
      * @return vrai si la salle est disponible, sinon faux
      */
-    public static boolean checkRoomAvaliable(List<Event> events, String[] infoReservation) {
+    public boolean checkRoomAvaliable(List<Event> events, String[] infoReservation) {
         String roomId = infoReservation[0];
-        LocalDate date = parseDate(infoReservation[2]);
+        LocalDate date = LocalDate.parse(infoReservation[2]);
         LocalTime startTime = LocalTime.parse(infoReservation[3]);
         LocalTime endTime = LocalTime.parse(infoReservation[4]);
 
@@ -135,7 +135,7 @@ public class InputChecker {
      * @param infoReservation les informations de réservation
      * @return vrai si la salle a une capacité suffisante, sinon faux
      */
-    public static boolean checkRoomCapacity(List<Room> rooms, String[] infoReservation) {
+    public boolean checkRoomCapacity(List<Room> rooms, String[] infoReservation) {
         String roomId = infoReservation[0];
         int capacity = Integer.parseInt(infoReservation[6]);
         for (Room room : rooms) {
@@ -152,37 +152,8 @@ public class InputChecker {
      * @param startTimeString l'heure de début à vérifier
      * @return vrai si l'heure est valide, sinon faux
      */
-    public static boolean checkTime(String startTimeString) {
+    public boolean checkTime(String startTimeString) {
         return startTimeString.matches("^(0[0-9]|1[0-9]|2[0-3]):(00|30)$");
-    }
-
-    /**
-     * Analyse une date à partir d'une chaîne de caractères.
-     *
-     * @param dateString la date sous forme de chaîne
-     * @return la date au format LocalDate
-     */
-    public static LocalDate parseDate(String dateString) {
-        String tomorrowDate = "date de demain";
-        if (InputChecker.isDateInLetters(dateString)) {
-            if (tomorrowDate.equalsIgnoreCase(dateString)) {
-                return LocalDate.now().plusDays(1);
-            } else {
-                return LocalDate.now().plusDays(2);
-            }
-        }
-        return LocalDate.parse(dateString);
-    }
-
-
-    /**
-     * Analyse une heure à partir d'une chaîne de caractères.
-     *
-     * @param timeString l'heure sous forme de chaîne
-     * @return l'heure au format LocalTime
-     */
-    public static LocalTime parseTime(String timeString) {
-        return LocalTime.parse(timeString);
     }
 
     /**
@@ -191,7 +162,7 @@ public class InputChecker {
      * @param estimatedLengthString la durée estimée à vérifier
      * @return vrai si le format est valide, sinon faux
      */
-    public static boolean checkEstimatedLength(String estimatedLengthString) {
+    public boolean checkEstimatedLength(String estimatedLengthString) {
         return estimatedLengthString.matches("^(0[0-7]:00|0[0-7]:30|08:00)$");
     }
 }

@@ -5,7 +5,7 @@ package org.helmo.mma.admin.presentations;
  * Cette interface définit les méthodes pour afficher des messages d'erreur
  * lors de l'interaction de l'utilisateur avec l'application
  */
-public interface ErrorView {
+public interface ValidationView {
 
     /**
      * Affiche un message indiquant que l'entrée de l'utilisateur est invalide.

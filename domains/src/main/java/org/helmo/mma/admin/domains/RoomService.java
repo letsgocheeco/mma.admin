@@ -9,7 +9,7 @@ import java.util.List;
  */
 public class RoomService {
     private final RoomReader roomReader;
-    private List<Room> rooms;
+    private final List<Room> rooms;
 
     /**
      * Constructeur pour initialiser le référentiel de salles.

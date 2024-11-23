@@ -5,12 +5,17 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/** Permet de faire du traitement sur les évenements
+ */
 public class EventService {
 
     private final EventManager eventManager;
-    private List<Event> events;
+    private final List<Event> events;
 
+    /** Construit un service d'évenements
+     *
+     * @param eventManager reader/writer d'évenements
+     */
     public EventService(EventManager eventManager) {
         this.eventManager = eventManager;
         this.events = eventManager.read();

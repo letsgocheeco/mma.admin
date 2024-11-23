@@ -71,4 +71,6 @@ public interface View {
     void displayProposal(String[] infoProposal);
 
     String[] askNewReservationServices(List<String> stringServices);
+
+    void displayErrorMessage(String s);
 }

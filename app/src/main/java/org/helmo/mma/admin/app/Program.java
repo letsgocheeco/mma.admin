@@ -2,8 +2,11 @@ package org.helmo.mma.admin.app;
 
 import org.helmo.mma.admin.domains.*;
 import org.helmo.mma.admin.infrastructures.*;
+import org.helmo.mma.admin.presentations.EventPresenter;
 import org.helmo.mma.admin.presentations.MainPresenter;
-import org.helmo.mma.admin.views.MainErrorView;
+import org.helmo.mma.admin.presentations.SuggestionService;
+import org.helmo.mma.admin.presentations.ValidatorService;
+import org.helmo.mma.admin.views.MainValidationView;
 import org.helmo.mma.admin.views.MainView;
 
 /**
@@ -19,25 +22,26 @@ public class Program {
      */
     public static void main(String[] args) {
 
+        var view = new MainView();
         if (args.length == 0 || args[0] == null) {
-            new MainPresenter(new MainErrorView()).noArgumentsFound();
+            new MainPresenter(view).noArgumentsFound();
             System.exit(0);
         }
 
         String[] dbInfo = args[0].split(";");
         var con = new DbInit(dbInfo[0], dbInfo[1], dbInfo[2]).init();
 
-        var roomReader = new RoomDao(con);
-        var userReader = new UserDao(con);
-        var serviceReader = new ServiceDao(con);
+        var eventService = new EventService(new EventStorageManager(con));
+        var roomService = new RoomService(new RoomDao(con));
+        var userService = new UserService(new UserDao(con));
+        var serviceService= new ServiceService(new ServiceDao(con));
 
-        var eventManager = new EventStorageManager(con);
+        var validator = new ValidatorService(new MainValidationView(), eventService, roomService, userService);
 
-        var eventRepository = new EventService(eventManager);
-        var roomRepository = new RoomService(roomReader);
-        var userRepository = new UserService(userReader);
-        var serviceRepository = new ServiceService(serviceReader);
-
-        new MainPresenter(new MainView(), new MainErrorView(), eventRepository, userRepository, roomRepository, new RoomReservationCalculator(eventRepository, roomRepository), serviceRepository).run();
+        new MainPresenter(
+                view,
+                new EventPresenter(view, validator, serviceService, eventService, userService, roomService),
+                new SuggestionService(validator, new RoomReservationCalculator(eventService, roomService), view)
+                ).run();
     }
 }

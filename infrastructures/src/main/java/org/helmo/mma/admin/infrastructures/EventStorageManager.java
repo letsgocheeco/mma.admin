@@ -7,8 +7,11 @@ import org.helmo.mma.admin.domains.Service;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Classe qui implémente l'interface {@link EventManager} et gère le stockage des événements dans la base de données.
+ * Elle permet d'effectuer des transactions et de lire et écrire des événements et leurs services associés dans la base de données.
+ */
 public class EventStorageManager implements EventManager {
 
     private final Connection con;
@@ -17,6 +20,12 @@ public class EventStorageManager implements EventManager {
     private final EventServiceDao eventServiceDao;
     private final EventMapper eventMapper;
 
+    /**
+     * Constructeur de la classe {@link EventStorageManager}.
+     * Initialise les composants nécessaires pour gérer les événements et les services associés dans la base de données.
+     *
+     * @param con la connexion à la base de données.
+     */
     public EventStorageManager(Connection con) {
         this.con = con;
         this.eventDao = new EventDao(con);
@@ -25,7 +34,11 @@ public class EventStorageManager implements EventManager {
         this.eventMapper = new EventMapper();
     }
 
-    public void beginTransaction() {
+    /**
+     * Démarre une transaction SQL en désactivant l'auto-commit de la connexion.
+     * Cela permet de contrôler manuellement la validation ou l'annulation des transactions.
+     */
+    private void beginTransaction() {
         try {
             con.setAutoCommit(false);
         } catch (SQLException e) {
@@ -33,7 +46,11 @@ public class EventStorageManager implements EventManager {
         }
     }
 
-    public void commitTransaction() {
+    /**
+     * Commit la transaction en cours, validant ainsi toutes les modifications dans la base de données.
+     * Réactive l'auto-commit de la connexion après avoir validé les changements.
+     */
+    private void commitTransaction() {
         try {
             con.commit();
             con.setAutoCommit(true);
@@ -42,7 +59,11 @@ public class EventStorageManager implements EventManager {
         }
     }
 
-    public void rollbackTransaction() {
+    /**
+     * Annule la transaction en cours, annulant toutes les modifications effectuées dans la base de données.
+     * Réactive l'auto-commit de la connexion après l'annulation.
+     */
+    private void rollbackTransaction() {
         try {
             con.rollback();
             con.setAutoCommit(true);
@@ -51,6 +72,12 @@ public class EventStorageManager implements EventManager {
         }
     }
 
+    /**
+     * Récupère tous les événements de la base de données, ainsi que leurs services associés.
+     * Cette méthode utilise les DAOs pour obtenir les données, puis les mappe en objets {@link Event}.
+     *
+     * @return une liste d'objets {@link Event} représentant les événements et leurs services associés.
+     */
     @Override
     public List<Event> read() {
         List<EventDto> events = eventDao.findAll();
@@ -59,6 +86,12 @@ public class EventStorageManager implements EventManager {
         return eventMapper.mapDtoToEvent(events, eventsServices, existingServices);
     }
 
+    /**
+     * Enregistre un événement dans la base de données, ainsi que ses services associés.
+     * Utilise des transactions pour garantir la cohérence des données. En cas d'erreur, la transaction est annulée.
+     *
+     * @param event l'objet {@link Event} à enregistrer dans la base de données.
+     */
     @Override
     public void write(Event event) {
         var dtoEvent = eventMapper.mapEventDto(event);

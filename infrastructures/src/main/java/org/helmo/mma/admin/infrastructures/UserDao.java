@@ -10,13 +10,30 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Classe qui implémente l'interface {@link UserReader} et permet de lire les utilisateurs depuis la base de données.
+ * Elle contient des méthodes pour exécuter des requêtes SQL et retourner des objets {@link User}.
+ */
 public class UserDao implements UserReader {
+
     private final Connection con;
 
+    /**
+     * Constructeur de la classe {@link UserDao}.
+     * Initialise la connexion à la base de données pour effectuer les opérations de lecture des utilisateurs.
+     *
+     * @param con la connexion à la base de données.
+     */
     public UserDao(Connection con) {
         this.con = con;
     }
 
+    /**
+     * Récupère tous les utilisateurs depuis la base de données.
+     * Exécute une requête SQL pour obtenir les informations de chaque utilisateur et les mappe en objets {@link User}.
+     *
+     * @return une liste d'objets {@link User} représentant tous les utilisateurs de la base de données.
+     */
     @Override
     public List<User> read() {
         String query = "SELECT * FROM member";
@@ -31,7 +48,7 @@ public class UserDao implements UserReader {
                 ));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            e.printStackTrace(); // En cas d'erreur, afficher la pile d'erreurs
         }
         return users;
     }

@@ -70,6 +70,11 @@ public class MainView implements View {
     }
 
     @Override
+    public void displayErrorMessage(String errorMessage) {
+        System.err.println(errorMessage);
+    }
+
+    @Override
     public String[] askReservation() {
         String[] reservation = new String[3];
         askReservationDate(reservation);
