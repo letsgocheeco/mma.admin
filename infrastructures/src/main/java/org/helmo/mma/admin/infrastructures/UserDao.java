@@ -38,8 +38,8 @@ public class UserDao implements UserReader {
     public List<User> read() {
         String query = "SELECT * FROM member";
         List<User> users = new ArrayList<>();
-        try (PreparedStatement ps = con.prepareStatement(query)) {
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = con.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 users.add(new User(
                         rs.getString("id"),

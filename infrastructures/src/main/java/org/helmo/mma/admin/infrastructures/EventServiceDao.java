@@ -33,8 +33,8 @@ public class EventServiceDao {
     public List<EventServiceDto> findAll() {
         String query = "SELECT * FROM reservation_service";
         List<EventServiceDto> eventServices = new ArrayList<>();
-        try (PreparedStatement ps = con.prepareStatement(query)) {
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = con.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 eventServices.add(new EventServiceDto(rs.getInt("idReservation"), rs.getInt("idService")));
             }

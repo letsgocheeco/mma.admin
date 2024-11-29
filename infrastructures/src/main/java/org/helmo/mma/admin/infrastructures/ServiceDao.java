@@ -38,8 +38,8 @@ public class ServiceDao implements ServiceReader {
     public List<Service> read() {
         String query = "select * from service";
         List<Service> services = new ArrayList<>();
-        try (PreparedStatement ps = con.prepareStatement(query)) {
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = con.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 services.add(new Service(
                         rs.getInt("id"),

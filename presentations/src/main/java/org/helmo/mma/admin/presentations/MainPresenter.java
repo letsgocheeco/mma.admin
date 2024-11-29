@@ -18,9 +18,9 @@ public class MainPresenter implements Presenter {
 
     /** Construit le présentateur principal
      *
-     * @param mainView
-     * @param eventPresenter
-     * @param suggestionService
+     * @param mainView vue
+     * @param eventPresenter présentateur d'évènements
+     * @param suggestionService présentateur de suggestion
      */
     public MainPresenter(View mainView, EventPresenter eventPresenter, SuggestionService suggestionService) {
         this.view = mainView;
@@ -29,6 +29,10 @@ public class MainPresenter implements Presenter {
 
     }
 
+    /** Construit le présentateur principal uniquement à partir de la vue
+     *
+     * @param view vue
+     */
     public MainPresenter(View view) {
         this.view = view;
         this.eventPresenter = null;
@@ -40,7 +44,7 @@ public class MainPresenter implements Presenter {
      */
     @Override
     public void noArgumentsFound() {
-        view.displayErrorMessage("Argument requis dir manquant ou incorrect\n");
+        view.displayErrorMessage("Argument requis db manquant ou incorrect\n");
     }
 
     /**

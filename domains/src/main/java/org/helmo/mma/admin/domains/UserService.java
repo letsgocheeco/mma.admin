@@ -11,11 +11,13 @@ import java.util.List;
  * informations sur ces utilisateurs.</p>
  */
 public class UserService {
-    private final UserReader userReader;
     private final List<User> users;
 
+    /** Constructeur pour initialiser le référentiel d'utilisateurs.
+     *
+     * @param userReader
+     */
     public UserService(UserReader userReader) {
-        this.userReader = userReader;
         this.users = userReader.read();
     }
 
@@ -28,6 +30,11 @@ public class UserService {
         return new ArrayList<>(users);
     }
 
+    /** Permet d'obtenir un utilisateur sur base de son id
+     *
+     * @param userId identifiant d'un utilisateur
+     * @return le User correspondant
+     */
     public User getUser(String userId) {
         for (User user : this.users) {
             if (user.id().equals(userId)) {

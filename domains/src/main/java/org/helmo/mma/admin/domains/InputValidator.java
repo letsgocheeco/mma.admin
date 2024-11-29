@@ -121,7 +121,8 @@ public class InputValidator {
         for (Event event : events) {
             if (event.idRoom().equals(roomId) &&
                     event.date().equals(date) &&
-                    startTime.isBefore(event.end()) && endTime.isAfter(event.start())) {
+                    startTime.isBefore(event.end()) &&
+                    endTime.isAfter(event.start())) {
                 return false;
             }
         }

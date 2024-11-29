@@ -38,8 +38,8 @@ public class RoomDao implements RoomReader {
     public List<Room> read() {
         String query = "SELECT * FROM room";
         List<Room> rooms = new ArrayList<>();
-        try (PreparedStatement ps = con.prepareStatement(query)) {
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = con.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 rooms.add(new Room(
                         rs.getString("id"),

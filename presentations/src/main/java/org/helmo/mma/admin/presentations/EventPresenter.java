@@ -70,9 +70,10 @@ public class EventPresenter {
     }
 
     private List<Service> getNewEventServices(String[] reservationServices) {
+        String o = "o";
         List<Service> services = new ArrayList<>();
         for (int i = 0; i < reservationServices.length; i++) {
-            if ("o".equalsIgnoreCase(reservationServices[i])) {
+            if (o.equalsIgnoreCase(reservationServices[i])) {
                 services.add(new Service(i+1, serviceService.getServiceDescription(i+1)));
             }
         }
@@ -96,14 +97,14 @@ public class EventPresenter {
         if (!validatorService.checkReservationFormat(infoReservation)) {
             return;
         }
-        var event = getDisplayEvent(infoReservation);
-        if (event == null) {
-            view.displayErrorMessage("Aucune correspondance trouvee...");
-            return;
+        try {
+            var event = getDisplayEvent(infoReservation);
+            String[] eventInfo = getInfoReservation(event);
+            List<String> services = getDisplayEventServices(event);
+            view.displayReservation(eventInfo, services);
+        } catch (EventNotFoundException e) {
+            view.displayErrorMessage(e.getMessage());
         }
-        String[] eventInfo = getInfoReservation(event);
-        List<String> services = getDisplayEventServices(event);
-        view.displayReservation(eventInfo, services);
     }
 
     private List<String> getDisplayEventServices(Event event) {
@@ -119,7 +120,7 @@ public class EventPresenter {
      * @param infoReservation infos de l'évenements à afficher
      * @return
      */
-    private Event getDisplayEvent(String[] infoReservation) {
+    private Event getDisplayEvent(String[] infoReservation) throws EventNotFoundException {
         LocalDate date = LocalDate.parse(infoReservation[0]);
         String roomId = infoReservation[1];
         LocalTime start = LocalTime.parse(infoReservation[2]);

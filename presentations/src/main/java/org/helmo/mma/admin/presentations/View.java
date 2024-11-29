@@ -70,7 +70,16 @@ public interface View {
      */
     void displayProposal(String[] infoProposal);
 
+    /** Permet d'obtenir la liste des services souhaités pour la réservation en cours d'encodage
+     *
+     * @param stringServices
+     * @return
+     */
     String[] askNewReservationServices(List<String> stringServices);
 
-    void displayErrorMessage(String s);
+    /** Permet d'afficher un message d'erreur
+     *
+     * @param errorMessage
+     */
+    void displayErrorMessage(String errorMessage);
 }

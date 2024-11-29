@@ -1,7 +1,7 @@
 package org.helmo.mma.admin.infrastructures;
 
-import org.helmo.mma.admin.domains.Event;
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,16 +32,15 @@ public class EventDao {
         String query = "SELECT * FROM reservation";
         List<EventDto> events = new ArrayList<>();
 
-        try (PreparedStatement ps = con.prepareStatement(query)) {
-            ResultSet rs = ps.executeQuery();
-
+        try (PreparedStatement ps = con.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 events.add(new EventDto(
                         rs.getInt("id"),
                         rs.getString("title"),
-                        rs.getDate("date").toLocalDate(),
-                        rs.getTime("start").toLocalTime(),
-                        rs.getTime("end").toLocalTime(),
+                        rs.getTimestamp("start").toLocalDateTime().toLocalDate(),
+                        rs.getTimestamp("start").toLocalDateTime().toLocalTime(),
+                        rs.getTimestamp("end").toLocalDateTime().toLocalTime(),
                         rs.getString("idRoom"),
                         rs.getString("idUser")
                 ));
@@ -59,15 +58,14 @@ public class EventDao {
      * @param event l'événement à insérer dans la base de données sous forme d'un objet {@link EventDto}.
      */
     public void insert(EventDto event) {
-        String query = "INSERT INTO reservation VALUES(?, ?, ?, ?, ?, ?, ?)";
+        String query = "INSERT INTO reservation VALUES(?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = con.prepareStatement(query)) {
             ps.setInt(1, event.id());
             ps.setString(2, event.title());
-            ps.setDate(3, Date.valueOf(event.date()));
-            ps.setTime(4, Time.valueOf(event.start()));
-            ps.setTime(5, Time.valueOf(event.end()));
-            ps.setString(6, event.idRoom());
-            ps.setString(7, event.idUser());
+            ps.setTimestamp(3, Timestamp.valueOf(LocalDateTime.of(event.date(), event.start())));
+            ps.setTimestamp(4, Timestamp.valueOf(LocalDateTime.of(event.date(), event.end())));
+            ps.setString(5, event.idRoom());
+            ps.setString(6, event.idUser());
             ps.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
