@@ -85,10 +85,10 @@ public class MainView implements View {
 
     @Override
     public void displayReservation(String[] infoReservation, List<String> services) {
-        System.out.println("Salle : " + infoReservation[0]);
-        System.out.println(infoReservation[1] + " de " + infoReservation[2] + " a " + infoReservation[3]);
-        System.out.println("Description : " + infoReservation[4]);
-        System.out.println("Responsable : " + infoReservation[5] + "(" + infoReservation[6] + ", " + infoReservation[7] + ")");
+        System.out.println("Salle : " + infoReservation[0] + " (Cap. " + infoReservation[1] + ")");
+        System.out.println(infoReservation[2] + ", de " + infoReservation[3] + " a " + infoReservation[4]);
+        System.out.println("Description : " + infoReservation[5]);
+        System.out.println("Responsable : " + infoReservation[6] + "(" + infoReservation[7] + ", " + infoReservation[8] + ")");
         if (services.isEmpty()) {
             return;
         }

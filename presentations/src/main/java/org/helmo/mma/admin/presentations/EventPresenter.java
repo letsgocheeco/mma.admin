@@ -140,6 +140,7 @@ public class EventPresenter {
 
         return new String[]{
                 room.name(),
+                String.valueOf(room.capacity()),
                 event.date().toString(),
                 event.start().toString(),
                 event.end().toString(),

@@ -69,16 +69,11 @@ public class MainPresenter implements Presenter {
         LocalDate date = initialDate;
         while (input != 5) {
             switch (input) {
-                case 1:
-                    date = displayNextDay(date); break;
-                case 2:
-                    date = eventPresenter.addReservation(); break;
-                case 3:
-                    eventPresenter.displayReservation(); break;
-                case 4:
-                    suggestionService.suggestReservation(); break;
-                default:
-                    view.displayErrorMessage("\nChoix non valide...\n"); break;
+                case 1 -> date = displayNextDay(date);
+                case 2 -> date = eventPresenter.addReservation();
+                case 3 -> eventPresenter.displayReservation();
+                case 4 -> suggestionService.suggestReservation();
+                default -> view.displayErrorMessage("\nChoix non valide...\n");
             }
             eventPresenter.showGrid(date);
             input = this.getInput();
