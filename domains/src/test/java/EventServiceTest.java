@@ -146,7 +146,7 @@ public class EventServiceTest {
     }
 
     @Test
-    public void givenEvent_whenEventAtIsCalledWithUnmatchingEvent_thenReturnsFalse() {
+    public void givenEvent_whenEventAtIsCalledWithUnmatchingEvent_thenReturnsNull() {
         // Arrange
         var event = new Event(1, "Meeting", LocalDate.now(), LocalTime.of(10, 0), LocalTime.of(11, 0), "room1", "client@example.com", new ArrayList<Service>());
         when(eventManager.read()).thenReturn(List.of(event));
@@ -165,7 +165,7 @@ public class EventServiceTest {
     }
 
     @Test
-    public void givenEvent_whenEventAtIsCalledWithSameRoomOnly_thenReturnsFalse() {
+    public void givenEvent_whenEventAtIsCalledWithSameRoomOnly_thenReturnsNull() {
         // Arrange
         var event = new Event(1, "Meeting", LocalDate.now(), LocalTime.of(10, 0), LocalTime.of(11, 0), "room1", "client@example.com", new ArrayList<Service>());
         when(eventManager.read()).thenReturn(List.of(event));
@@ -184,7 +184,7 @@ public class EventServiceTest {
     }
 
     @Test
-    public void givenEvent_whenEventAtIsCalledWithSameDateOnly_thenReturnsFalse() {
+    public void givenEvent_whenEventAtIsCalledWithSameDateOnly_thenReturnsNull() {
         // Arrange
         var event = new Event(1, "Meeting", LocalDate.now(), LocalTime.of(10, 0), LocalTime.of(11, 0), "room1", "client@example.com", new ArrayList<Service>());
         when(eventManager.read()).thenReturn(List.of(event));
@@ -203,7 +203,7 @@ public class EventServiceTest {
     }
 
     @Test
-    public void givenEvent_whenEventAtIsCalledWithSameTimeslotOnly_thenReturnsFalse() {
+    public void givenEvent_whenEventAtIsCalledWithSameTimeslotOnly_thenReturnsNull() {
         // Arrange
         var event = new Event(1, "Meeting", LocalDate.now(), LocalTime.of(10, 0), LocalTime.of(11, 0), "room1", "client@example.com", new ArrayList<Service>());
         when(eventManager.read()).thenReturn(List.of(event));
