@@ -12,7 +12,7 @@ import java.time.LocalTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class EventDaoTest {
-    private static final String URL = "jdbc:sqlite:C:/bloc2/UE36/mma.admin/infrastructures/src/test/resources/test_db";
+    private static final String URL = "jdbc:sqlite:src/test/resources/test_db";
     private Connection con;
 
     @BeforeEach

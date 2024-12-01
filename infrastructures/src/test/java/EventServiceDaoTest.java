@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EventServiceDaoTest {
-    private static final String URL = "jdbc:sqlite:C:/bloc2/UE36/mma.admin/infrastructures/src/test/resources/test_db";
+    private static final String URL = "jdbc:sqlite:src/test/resources/test_db";
     private Connection con;
 
     @BeforeEach
